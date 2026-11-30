@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#334155"/></marker>
+  </defs>
+  <rect width="960" height="470" fill="#ffffff"/>
+  <text x="480" y="30" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">BSE Trades – Architecture</text>
+
+  <rect x="30" y="170" width="230" height="150" rx="12" fill="#e0ecff" stroke="#1f5eff" stroke-width="2"/>
+  <text x="145" y="200" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">Dashboard (React)</text>
+  <text x="145" y="228" text-anchor="middle" font-size="13" fill="#1e293b">1. GET /api/trades  (instant)</text>
+  <text x="145" y="250" text-anchor="middle" font-size="13" fill="#1e293b">2. EventSource /api/events</text>
+  <text x="145" y="272" text-anchor="middle" font-size="13" fill="#1e293b">merges pushed trades</text>
+  <text x="145" y="294" text-anchor="middle" font-size="13" fill="#1e293b">into the open table</text>
+
+  <rect x="350" y="90" width="270" height="310" rx="12" fill="#e7f7ee" stroke="#0f9d58" stroke-width="2"/>
+  <text x="485" y="120" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">Backend (Node + Express)</text>
+  <rect x="372" y="140" width="226" height="52" rx="8" fill="#ffffff" stroke="#0f9d58"/>
+  <text x="485" y="162" text-anchor="middle" font-size="13" fill="#1e293b">POST /api/pull</text>
+  <text x="485" y="180" text-anchor="middle" font-size="12" fill="#475569">starts job, returns in &lt;1s</text>
+  <rect x="372" y="206" width="226" height="52" rx="8" fill="#ffffff" stroke="#0f9d58"/>
+  <text x="485" y="228" text-anchor="middle" font-size="13" fill="#1e293b">POST /webhooks/bse</text>
+  <text x="485" y="246" text-anchor="middle" font-size="12" fill="#475569">verify secret, idempotent upsert</text>
+  <rect x="372" y="272" width="226" height="52" rx="8" fill="#ffffff" stroke="#0f9d58"/>
+  <text x="485" y="294" text-anchor="middle" font-size="13" fill="#1e293b">Trade store (JSON file)</text>
+  <text x="485" y="312" text-anchor="middle" font-size="12" fill="#475569">durable, serves instant reads</text>
+  <rect x="372" y="338" width="226" height="48" rx="8" fill="#ffffff" stroke="#0f9d58"/>
+  <text x="485" y="360" text-anchor="middle" font-size="13" fill="#1e293b">SSE hub  (GET /api/events)</text>
+  <text x="485" y="377" text-anchor="middle" font-size="12" fill="#475569">pushes new trades to browsers</text>
+
+  <rect x="710" y="170" width="220" height="150" rx="12" fill="#fff4e0" stroke="#d98a00" stroke-width="2"/>
+  <text x="820" y="200" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">Mock BSE API</text>
+  <text x="820" y="228" text-anchor="middle" font-size="13" fill="#1e293b">GET /getTrades?callbackUrl=…</text>
+  <text x="820" y="250" text-anchor="middle" font-size="13" fill="#1e293b">replies 202 at once</text>
+  <text x="820" y="272" text-anchor="middle" font-size="13" fill="#1e293b">waits PULL_DELAY (15 min)</text>
+  <text x="820" y="294" text-anchor="middle" font-size="13" fill="#1e293b">then POSTs trades (webhook)</text>
+
+  <line x1="260" y1="215" x2="350" y2="215" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <text x="305" y="207" text-anchor="middle" font-size="12" fill="#334155">HTTP read</text>
+  <line x1="350" y1="365" x2="260" y2="290" stroke="#334155" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="290" y="352" text-anchor="middle" font-size="12" fill="#334155">SSE push</text>
+  <line x1="620" y1="165" x2="710" y2="205" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <text x="662" y="170" text-anchor="middle" font-size="12" fill="#334155">① start (short)</text>
+  <line x1="710" y1="285" x2="620" y2="238" stroke="#334155" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="672" y="278" text-anchor="middle" font-size="12" fill="#334155">② webhook after 15 min</text>
+
+  <text x="480" y="440" text-anchor="middle" font-size="13" fill="#334155">No HTTP connection to BSE is ever held open longer than a second or two; the dashboard never polls.</text>
+</svg>

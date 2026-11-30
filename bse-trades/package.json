@@ -1,0 +1,19 @@
+{
+  "name": "bse-trades",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mock BSE API + live trades dashboard (webhook + SSE, no polling)",
+  "workspaces": ["mock-bse", "backend", "frontend"],
+  "scripts": {
+    "start": "concurrently -n bse,api,web -c yellow,cyan,green \"npm:start:bse\" \"npm:start:api\" \"npm:start:web\"",
+    "start:demo": "concurrently -n bse,api,web -c yellow,cyan,green \"cross-env PULL_DELAY_SECONDS=5 npm:start:bse\" \"npm:start:api\" \"npm:start:web\"",    "start:bse": "npm run start -w mock-bse",
+    "start:api": "npm run start -w backend",
+    "start:web": "npm run dev -w frontend",
+    "build": "npm run build -w frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1",
+    "cross-env": "^7.0.3"
+  },
+  "engines": { "node": ">=18" }
+}
