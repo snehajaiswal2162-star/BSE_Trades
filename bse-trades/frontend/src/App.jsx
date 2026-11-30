@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const PAGE = 100;
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
 const fmtTime = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-IN', { hour12: true }) : '—');
 const fmtDateTime = (iso) => (iso ? new Date(iso).toLocaleString('en-IN', { hour12: true }) : '—');
 const inr = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -19,7 +20,7 @@ export default function App() {
 
   // Load stored trades immediately when the dashboard opens.
   const loadStored = useCallback(async () => {
-    const res = await fetch('/api/trades');
+  const res = await fetch(`${API_BASE}/api/trades`);
     const data = await res.json();
     setTrades(data.trades);
     setStatus({
@@ -34,7 +35,7 @@ export default function App() {
     loadStored().catch(() => setError('Backend not reachable'));
 
     // Server push using SSE. No polling.
-    const es = new EventSource('/api/events');
+    const es = new EventSource(`${API_BASE}/api/events`);
 
     es.onopen = () => {
       setLive(true);
@@ -84,7 +85,7 @@ export default function App() {
 
   const startPull = async () => {
     setError('');
-    const res = await fetch('/api/pull', { method: 'POST' });
+    const res = await fetch(`${API_BASE}/api/pull`, { method: 'POST' });
     if (!res.ok && res.status !== 409) setError('Could not start pull');
   };
 
