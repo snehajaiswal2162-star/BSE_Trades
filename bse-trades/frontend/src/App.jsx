@@ -46,9 +46,19 @@ export default function App() {
 
     es.onerror = () => setLive(false);
 
-    es.addEventListener('status', (e) =>
-      setStatus((s) => ({ ...s, ...JSON.parse(e.data) }))
-    );
+    es.addEventListener('status', (e) => {
+  const data = JSON.parse(e.data);
+
+  setStatus((s) => ({ ...s, ...data }));
+
+  if (data.total === 0) {
+    setTrades([]);
+    setQuery('');
+    setLimit(PAGE);
+    setFresh(new Set());
+    setToast('');
+  }
+});
 
     es.addEventListener('pull-started', (e) =>
       setStatus((s) => ({ ...s, ...JSON.parse(e.data) }))
@@ -89,6 +99,39 @@ export default function App() {
     if (!res.ok && res.status !== 409) setError('Could not start pull');
   };
 
+  const startFresh = async () => {
+  if (!window.confirm('This will clear all stored trades and reset the dashboard. Continue?')) {
+    return;
+  }
+
+  setError('');
+  setToast('');
+  setQuery('');
+  setLimit(PAGE);
+  setFresh(new Set());
+
+  try {
+    const res = await fetch(`${API_BASE}/api/reset`, { method: 'POST' });
+    const data = await res.json();
+
+    if (!res.ok) {
+      setError(data.error || 'Could not reset dashboard');
+      return;
+    }
+
+    setTrades([]);
+    setStatus({
+      pulling: false,
+      pull: null,
+      lastPullAt: null,
+      total: 0,
+      lastNewCount: 0,
+    });
+  } catch {
+    setError('Backend not reachable — could not reset dashboard');
+  }
+};
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return trades;
@@ -116,8 +159,12 @@ export default function App() {
           <span className={`dot ${live ? 'on' : 'off'}`} title="Live connection" />
           <span className="livetxt">{live ? 'Live' : 'Reconnecting…'}</span>
           <button onClick={startPull} disabled={status.pulling}>
-            {status.pulling ? 'Pull in progress…' : 'Pull from BSE'}
-          </button>
+  {status.pulling ? 'Pull in progress…' : 'Pull from BSE'}
+</button>
+
+<button onClick={startFresh} disabled={status.pulling}>
+  Start Fresh
+</button>
         </div>
       </header>
 

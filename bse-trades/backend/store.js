@@ -42,3 +42,9 @@ export const count = () => trades.size;
 export const getMeta = () => meta;
 export function setMeta(patch) { meta = { ...meta, ...patch }; persist(); }
 export const save = persist;
+
+export function reset() {
+  trades.clear();
+  meta = { lastPullAt: null, lastNewCount: 0, pull: null };
+  persist();
+}

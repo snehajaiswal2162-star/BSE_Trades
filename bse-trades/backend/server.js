@@ -62,6 +62,22 @@ app.use(express.json({ limit: '20mb' }));
 
 app.get('/api/trades', (_req, res) => res.json({ ...status(), trades: store.getAll() }));
 app.get('/api/status', (_req, res) => res.json(status()));
+// Reset dashboard data for a fresh demo
+app.post('/api/reset', (_req, res) => {
+  if (activePull()) {
+    return res.status(409).json({ error: 'Cannot reset while a pull is in progress' });
+  }
+
+  store.reset();
+  broadcast('status', status());
+
+  res.json({
+    success: true,
+    message: 'Dashboard reset successfully',
+    ...status(),
+    trades: store.getAll(),
+  });
+});
 
 app.post('/api/pull', async (_req, res) => {
   try {
